@@ -32,7 +32,9 @@
     document.title = titles[r] + ' — Rén';
     main.replaceChildren();
     if (r === 'home') {
-      dispose = window.RefPoster.mount(main);
+      const stopGallery = window.RefPoster.mount(main);
+      const stopEmulsion = window.FolioEmulsion?.mount(main.querySelector('.folio-stage'));
+      dispose = () => { stopEmulsion?.(); stopGallery?.(); };
     } else {
       dispose = window.RefPages.render(main, r);
     }
@@ -65,7 +67,7 @@
     document.head.append(spliceScript);
   }
   function prepareOnIntent(event) {
-    if (current !== 'home' && event.target.closest?.('a[data-work]')) warmSplice();
+    if (event.target.closest?.('a[data-work]')) warmSplice();
   }
   main.addEventListener('pointerover', prepareOnIntent, {passive:true});
   main.addEventListener('focusin', prepareOnIntent);
@@ -129,7 +131,7 @@
     sheet.setAttribute('aria-hidden', 'true');
     const slug = current.startsWith('work/') ? current.slice(5) :
       (main.querySelector('.folio-stage')?.dataset.slug || (r === 'about' ? 'phase' : 'lunaria'));
-    sheet.dataset.stock = slug;
+    sheet.style.setProperty('--imprint', 'url("assets/etch-' + slug + '.webp")');
     for (let i = 0; i < 3; i++) sheet.append(document.createElement('i'));
     const leaves = [...sheet.children];
     document.body.append(sheet);
@@ -153,9 +155,7 @@
   function commit(r, state, anchor) {
     discardOverlay();
     window.RefIntro?.stop();
-    if (!reduced.matches && current === 'home' && anchor?.dataset.work && r.startsWith('work/')) {
-      turnSheet(r, state);
-    } else if (!reduced.matches && anchor?.dataset.work && r.startsWith('work/')) {
+    if (!reduced.matches && anchor?.dataset.work && r.startsWith('work/')) {
       enterWork(r, state);
     } else if (!reduced.matches && anchor && !anchor.dataset.galleryReturn && ['home','notes','about'].includes(r)) {
       turnSheet(r, state);
@@ -209,5 +209,6 @@
     const playFilm = window.FolioBoot ? await window.FolioBoot.finish(wantsFilm) : wantsFilm;
     if (playFilm && route() === 'home' && main.querySelector('.folio-stage')) window.RefIntro.play();
   }
-  start();
+  if (window.folioOfflineReady) window.folioOfflineReady.then(start);
+  else start();
 })();

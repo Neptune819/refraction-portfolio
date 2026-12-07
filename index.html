@@ -2,26 +2,38 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#eeeae1">
+  <meta name="theme-color" content="#0b0c10">
   <meta name="description" content="Rén / 任的个人视觉作品集。沿展场穿过银叶、相位与层理，点开作品查看图像和制作手记。">
   <title>Rén — Selected Works</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <style>
+    @font-face{font-family:IntroCut;src:url(assets/type/refraction-cut.woff2) format("woff2");font-display:swap}
     #site-loader{display:none}
     html.folio-boot{overflow:hidden}
     .folio-boot #site-loader{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;padding:clamp(26px,7vw,108px);box-sizing:border-box;background:#eeeae1;color:#192128;font:14px/1.35 system-ui,sans-serif}
     #site-loader .load-sheet{width:min(100%,720px)}
     #site-loader .load-line{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-    #site-loader strong{font:400 clamp(54px,12vw,154px)/.85 Cut,Georgia,serif;text-transform:uppercase;letter-spacing:-.065em}
+    #site-loader strong{font:400 clamp(54px,12vw,154px)/.85 IntroCut,Georgia,serif;text-transform:uppercase;letter-spacing:-.065em}
     #site-loader output{font:500 clamp(26px,5vw,70px)/1 system-ui,sans-serif;letter-spacing:-.07em;color:#293bc1;font-variant-numeric:tabular-nums}
     #site-loader .load-track{height:5px;background:#cccac4;margin:24px 0 14px}
     #site-loader .load-track i{display:block;width:100%;height:100%;background:#293bc1;transform:scaleX(var(--loaded,0));transform-origin:left}
     #site-loader button{border:0;padding:8px 0;color:inherit;background:transparent;text-decoration:underline;text-underline-offset:.3em;font:inherit;cursor:pointer}
   </style>
-  <script src="boot.js?v=paper1"></script>
-  <link data-startup rel="stylesheet" href="base.css?v=score9"><link data-startup rel="stylesheet" href="poster.css?v=paper1"><link data-startup rel="stylesheet" href="pages.css?v=cut26-final"><link data-startup rel="stylesheet" href="type.css?v=paper1">
-  <script data-startup defer src="art.js"></script><script data-startup defer src="world.js?v=paper1"></script>
-  <script data-startup defer src="poster.js?v=paper1"></script><script data-startup defer src="pages.js?v=cut26-final"></script><script data-startup defer src="sound.js?v=score9"></script><script data-startup defer src="intro.js?v=paper1"></script><script data-startup defer src="print-lens.js?v=cut26-final"></script><script data-startup defer src="router.js?v=paper1"></script>
+  <script src="boot.js?v=return1"></script>
+  <link rel="preload" as="image" href="assets/folio-lunaria.webp" fetchpriority="high">
+  <script>
+    if (location.protocol === 'file:') {
+      window.folioOfflineReady = new Promise(resolve => {
+        const textures = document.createElement('script');
+        textures.src = 'assets/offline-plates.js';
+        textures.onload = textures.onerror = resolve;
+        document.head.append(textures);
+      });
+    }
+  </script>
+  <link data-startup rel="stylesheet" href="base.css?v=return1"><link data-startup rel="stylesheet" href="poster.css?v=return1"><link data-startup rel="stylesheet" href="pages.css?v=return1">
+  <script data-startup defer src="art.js"></script><script data-startup defer src="world.js?v=return1"></script>
+  <script data-startup defer src="poster.js?v=return1"></script><script data-startup defer src="pages.js?v=return1"></script><script data-startup defer src="sound.js?v=return1"></script><script data-startup defer src="intro.js?v=return1"></script><script data-startup defer src="print-lens.js?v=return1"></script><script data-startup defer src="emulsion.js?v=return1"></script><script data-startup defer src="router.js?v=return1"></script>
 </head>
 <body>
   <div id="site-loader" role="region" aria-label="正在加载作品集"><div class="load-sheet">
