@@ -1,0 +1,41 @@
+@font-face {
+  font-family:Cut;
+  src:url(assets/type/refraction-cut.woff2) format('woff2');
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+.signature b,.site-foot>a:first-child { font-family:Cut,Display,sans-serif; font-weight:400; text-transform:uppercase; font-size:26px; letter-spacing:-.065em; }
+.signature b span { margin-left:-.06em; }
+.rv-page .rv-project-titles h1,.rv-heading h1,.rv-index-row .rv-idx-copy strong {
+  font-family:Cut,Display,'Songti SC',SimSun,serif; font-weight:400; letter-spacing:-.052em; text-transform:uppercase;
+}
+.rv-page .rv-project-titles h1 { line-height:.87; font-size:clamp(60px,8.5vw,160px); }
+.rv-project-type .rv-cn b,.rv-journal-title h1,.rv-blueprint h1 {
+  font-family:Cut,'Songti SC','STSong',SimSun,serif; font-weight:400; letter-spacing:.018em;
+}
+.rv-project-type .rv-cn b { font-size:1.17em; }
+.rv-journal-title h1>span,.rv-blueprint h1 span { font-family:Cut,Display,Georgia,serif; font-style:normal; font-weight:400; text-transform:uppercase; letter-spacing:-.06em; line-height:.91; }
+.rv-journal-title h1>span { font-size:clamp(60px,9.25vw,155px); }
+.rv-journal-title h1>span em { font-family:inherit; font-style:normal; letter-spacing:inherit; }
+.rv-blueprint h1 span { font-size:clamp(84px,12.9vw,223px); }
+.rv-about-copy h2,.rv-journal-type h2,.rv-overview h2,.rv-process h2,.rv-lab h2 {
+  font-family:'Songti SC','STSong','Noto Serif CJK SC',SimSun,serif; font-weight:600; letter-spacing:-.04em;
+}
+@supports (background-clip:text) {
+  .rv-project-titles h1,.rv-journal-title h1>span {
+    --press-ink:var(--page-ink,#202c26);
+    color:transparent;background:linear-gradient(170deg,var(--press-ink) 0 70%,transparent 70.12% 71.22%,var(--press-ink) 71.35% 81%,color-mix(in srgb,var(--press-ink) 68%,transparent) 81.14% 100%);
+    background-clip:text;-webkit-background-clip:text;
+  }
+  .rv-detail[data-material=phase] .rv-project-titles h1,.rv-journal-title h1>span {--press-ink:#1c2b52}
+  .rv-detail[data-material=strata] .rv-project-titles h1 {--press-ink:#393224}
+  .rv-blueprint h1 span {color:transparent;background:linear-gradient(169deg,#fbf8e7 0 64%,transparent 64.1% 66.1%,#fbf8e7 66.2% 81%,#bdc7ed 81.1%);background-clip:text;-webkit-background-clip:text;}
+}
+@media(max-width:700px){
+  .signature b {font-size:22px;}
+  .rv-page .rv-project-titles h1,.rv-detail[data-material=phase] .rv-project-titles h1 {font-size:clamp(42px,12.2vw,84px);}
+  .rv-journal-title h1>span {font-size:clamp(35px,9vw,63px);}
+  .rv-journal-title h1 em {margin-left:.05em;}
+  .rv-blueprint h1 span {font-size:clamp(78px,21vw,131px);}
+}
