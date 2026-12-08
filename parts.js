@@ -3,7 +3,7 @@
   const base='assets/works/';
   const media=base+'media/';
   const projects=[
-    ['sect-films','门派换脸短片','SEASUN','实习影像','我在西山居制作了四段门派换脸短片，用持笛、执剑、挥刃和驭鹰四组镜头表现不同门派的气质。'],
+    ['sect-films','《剑世4》门派短片','SEASUN','实习影像','我在西山居制作了四段门派换脸短片，用持笛、执剑、挥刃和驭鹰四组镜头表现不同门派的气质。'],
     ['minimind','Minimind 箱庭解谜','MINIMIND','游戏原型','我用 Unity 把探索、搜集线索和解谜串成可玩的 Demo，让玩家从现实空间走进迷宫与糖果梦境。'],
     ['abyss','Made in Abyss','MADE IN ABYSS','游戏企划','我以海王星文明的兴衰为背景设计横版战斗游戏，并用飞空船、断崖和工业城区勾勒它的世界。'],
     ['deep-call','深渊召唤','ABYSS CALLING','三维场景','我在 Blender 中搭建云层间的机械废墟，让俯瞰镜头沿着金色光束掠过钟盘与散落的建筑。'],
