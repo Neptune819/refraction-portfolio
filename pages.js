@@ -38,7 +38,12 @@
   ];
 
   const getWork = slug => works.find(work => work.slug === slug);
-  const cover = work => 'assets/folio-' + work.slug + '.webp';
+  const cover = work => work.cover || 'assets/folio-' + work.slug + '.webp';
+  const catalogue = works.map(work => ({
+    slug:work.slug, title:work.title, name:work.name, category:work.format,
+    cover:cover(work), href:'#work/'+work.slug
+  }));
+  const count = String(works.length).padStart(2, '0');
   function link(work, contents, className=''){
     return '<a class="'+className+'" data-work="'+work.slug+'" href="#work/'+work.slug+'">'+contents+'</a>';
   }
@@ -52,7 +57,7 @@
       '<span class="rv-idx-num">'+work.year+'</span><span class="rv-idx-copy"><strong lang="en">'+work.title+'</strong><span>'+work.name+'　/　'+work.format+'</span></span>'+
       '<span class="rv-index-thumb"><img src="'+cover(work)+'" alt=""></span><span class="rv-idx-arrow" aria-hidden="true">↗</span>', 'rv-index-row')
     ).join('');
-    root.innerHTML='<div class="rv-page rv-index">'+topTitle('WORK INDEX','作品目录', '<span class="rv-count">03 <i>件作品</i></span>')+
+    root.innerHTML='<div class="rv-page rv-index">'+topTitle('WORK INDEX','作品目录', '<span class="rv-count">'+count+' <i>件作品</i></span>')+
       '<div class="rv-index-grid"><div class="rv-index-list">'+rows+'</div><figure class="rv-index-preview" aria-hidden="true"><img alt="" src="'+cover(works[0])+'"><figcaption><b>Lunaria</b><span>BOTANICAL COLLAGE</span></figcaption></figure></div></div>';
     const preview=root.querySelector('.rv-index-preview'), image=preview.querySelector('img');
     const title=preview.querySelector('b'), medium=preview.querySelector('figcaption span');
@@ -84,7 +89,7 @@
     return '<article class="rv-page rv-detail" data-material="'+work.slug+'"><header class="rv-project-head">'+
       '<div class="rv-project-type">'+etch(work.slug)+'<a class="rv-back" href="#home" data-gallery-return="'+work.slug+'">←　返回展场</a><div class="rv-project-titles">'+
       label(work.english)+'<h1 lang="en">'+(work.slug==='phase'?'Phase<br> Shift':work.title)+'</h1><div class="rv-cn"><b>'+work.name+'</b><small>'+work.format+'</small></div>'+
-      '</div><div class="rv-imprint">'+swatches()+'<span>图版 '+work.year+' / 03</span></div></div>'+
+      '</div><div class="rv-imprint">'+swatches()+'<span>图版 '+work.year+' / '+count+'</span></div></div>'+
       '<div class="rv-hero-print"><figure class="rv-cover"><img data-hero data-print-lens src="'+cover(work)+'" alt="'+work.coverAlt+'" fetchpriority="high"></figure>'+
       '<div class="rv-image-slip" aria-hidden="true" style="background-image:url('+cover(work)+')"></div><span class="rv-plate-caption">Rén　/　'+work.title+'</span></div></header>'+
       '<section class="rv-overview"><div class="rv-overview-type">'+label('FIELD NOTE')+'<h2>作品笔记</h2><p class="rv-lead">'+work.lead+'</p>'+
@@ -156,8 +161,9 @@
     ['层理','Strata','顺着雪线读山谷','雪线沿山脊延伸，进到背阴面就断开。线刻习作从最远处起笔，一排叠一排，前一层的暗面恰好遮住后一层的线脚。','strata']
   ];
   function renderNotes(root){
-    const tabs=works.map((w,i)=>'<button type="button" data-note="'+i+'"><span>'+w.name+'</span><i>'+w.title+'</i><b aria-hidden="true">↘</b></button>').join('');
-    const proofs=works.map((w,i)=>'<button type="button" data-note="'+i+'" class="rv-looseprint note-photo-'+i+'" aria-label="阅读'+w.name+'手记"><img src="'+processPlate(w)+'" alt=""><span>'+w.title+'<i>'+w.name+'</i></span></button>').join('');
+    const notedWorks=notes.map(note=>getWork(note[4]));
+    const tabs=notedWorks.map((w,i)=>'<button type="button" data-note="'+i+'"><span>'+w.name+'</span><i>'+w.title+'</i><b aria-hidden="true">↘</b></button>').join('');
+    const proofs=notedWorks.map((w,i)=>'<button type="button" data-note="'+i+'" class="rv-looseprint note-photo-'+i+'" aria-label="阅读'+w.name+'手记"><img src="'+processPlate(w)+'" alt=""><span>'+w.title+'<i>'+w.name+'</i></span></button>').join('');
     const entries=notes.map(([name,english,title,body,slug],i)=>{
       const w=getWork(slug);
       return '<section class="rv-note" tabindex="-1" id="rv-note-'+i+'" data-material="'+slug+'">'+
@@ -385,12 +391,25 @@
     return ()=>stops.forEach(stop=>stop());
   }
 
-  window.RefPages={render(root,route){
+  window.RefPages={catalogue,render(root,route){
     route=String(route||'').replace(/^#/,'');
     if(route==='about') return renderAbout(root);
     if(route==='contact') return renderContact(root);
     if(route==='notes'){renderNotes(root);return mountEngravings(root);}
     const work=route.startsWith('work/')&&getWork(route.slice(5));
+    if(work && !work.details){
+      const entry=document.createElement('article');
+      entry.className='rv-page rv-index-entry';
+      const back=document.createElement('a');
+      back.className='rv-back';back.href='#home';back.dataset.galleryReturn=work.slug;
+      back.textContent='←　返回作品目录';
+      const title=document.createElement('h1');title.textContent=work.name || work.title;
+      const category=document.createElement('p');category.className='rv-label';category.textContent=work.format;
+      const visual=new Image();visual.src=cover(work);visual.alt=work.coverAlt || work.name || work.title;
+      const summary=document.createElement('p');summary.className='rv-lead';summary.textContent=work.lead || '';
+      entry.append(back,category,title,visual,summary);root.replaceChildren(entry);
+      return;
+    }
     if(work){root.innerHTML=detailMarkup(work);const stopStudy=interactiveStudy(root,work),stopInk=mountEngravings(root);return ()=>{stopStudy();stopInk();};}
     return renderIndex(root);
   }};

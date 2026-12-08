@@ -6,13 +6,11 @@
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const lerp = (a, b, t) => a + (b - a) * t;
 
-  const fallback = [[.34,.13],[.96,.10],[.94,.84],[.32,.88]];
-
   function loadPlate(slug) {
     if (plates.has(slug)) return plates.get(slug);
     const data = { atlas: null, tones: null };
     plates.set(slug, data);
-    const source = location.protocol === 'file:' ? window.FolioOfflinePlates?.[slug] : 'assets/folio-' + slug + '.webp';
+    const source = location.protocol === 'file:' ? window.FolioOfflinePlates?.['folio-'+slug] : 'assets/folio-' + slug + '.webp';
     if (!source) return data;
     const image = new Image();
     image.onload = () => {
@@ -112,21 +110,22 @@
       energy=pulse?1:lerp(energy,speed,.53);
       const strength=pulse?1:.37+.63*Math.sqrt(energy);
       const atlas=loadPlate(slug);
-      const corners=window.RefPoster?.activeQuad?.();
-      const quad=corners?.length===4?corners.map(([u,v])=>[u/100,v/100]):fallback;
+      const corners=window.RefPoster?.printQuad?.();
+      if (corners?.length!==4 || !atlas.atlas) { old=null; return; }
+      const quad=corners.map(([u,v])=>[u/100,v/100]);
       const steps=Math.min(17,Math.max(1,Math.ceil(distance/13)));
       const breadth=Math.min(1,Math.max(.65,h/680));
       for (let step=1;step<=steps;step++) {
         const x=lerp(old.x,point.x,step/steps), y=lerp(old.y,point.y,step/steps);
         const uv=plateUV(quad,x/w,y/h);
-        // Off a print, loose silver grain can still be brushed through the room.
-        const impact=strength*(uv?1:.55);
+        if (!uv) { previousStamp=null; continue; }
+        const impact=strength;
         pathLength+=distance/steps;
         const phase=pathLength*.016;
         const r=(24+impact*57)*breadth;
-        const u=uv?clamp(.068+uv[0]*.887,.015,.985):clamp(x/w,.02,.98);
-        const v=uv?clamp(.145+uv[1]*.70-.07*uv[0],.015,.985):clamp(y/h,.02,.98);
-        const stamp={x,y,dx,dy,r,phase,impact,u,v,atlas,born:now,slug,pulse,inside:!!uv};
+        const u=clamp(uv[0],.015,.985);
+        const v=clamp(uv[1],.015,.985);
+        const stamp={x,y,dx,dy,r,phase,impact,u,v,atlas,born:now,slug,pulse,inside:true};
         head=stamp;
         if (!previousStamp || Math.hypot(x-previousStamp.x,y-previousStamp.y)>2.15 || pulse) {
           traces.push(stamp); previousStamp=stamp;
@@ -270,6 +269,8 @@
     }
     function point(event) {
       if(event.pointerType==='touch'||reduced.matches||!fine.matches)return;
+      if(stage.dataset.dragging==='true'||!settings[stage.dataset.slug]||
+         event.target.closest('.folio-copy, nav, button, .folio-controls')) { leave(); return; }
       const pulse=event.type==='pointerdown'||pending?.pulse===true;
       pending={x:event.clientX-ox,y:event.clientY-oy,time:performance.now(),pulse};
       if(!frame)frame=requestAnimationFrame(tick);

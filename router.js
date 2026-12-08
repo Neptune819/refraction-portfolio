@@ -2,8 +2,10 @@
   'use strict';
   const main = document.querySelector('#main');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const pieces=[...window.PortfolioParts.catalogue,...window.RefPages.catalogue];
+  const isPortfolio=slug=>window.PortfolioParts.catalogue.some(work=>work.slug===slug);
   const titles = {home:'Selected Works', notes:'创作手记', about:'关于', contact:'联系我',
-    'work/lunaria':'Lunaria · 银叶', 'work/phase':'Phase Shift · 相位', 'work/strata':'Strata · 层理'};
+    ...Object.fromEntries(pieces.map(work=>['work/'+work.slug,[work.title,work.name].filter(Boolean).join(' · ')]))};
   const normalize = hash => Object.hasOwn(titles, hash) ? hash : 'home';
   const route = () => normalize(location.hash.slice(1));
   let current, dispose, overlay, stopSplice, scrollFrame = 0, spliceScript;
@@ -13,6 +15,12 @@
   function remember(focusSlug) {
     if (route() !== current) return;
     const record = {...history.state, r:current, y:window.scrollY};
+    if (current==='home') {
+      const scene=main.querySelector('.folio-stage');
+      const menu=window.FolioIndex.snapshot(scene);
+      if(menu) record.indexState=menu;
+      else delete record.indexState;
+    }
     if (focusSlug) record.focusSlug = focusSlug;
     history.replaceState(record, '');
   }
@@ -33,12 +41,16 @@
     main.replaceChildren();
     if (r === 'home') {
       const stopGallery = window.RefPoster.mount(main);
-      const stopEmulsion = window.FolioEmulsion?.mount(main.querySelector('.folio-stage'));
-      dispose = () => { stopEmulsion?.(); stopGallery?.(); };
+      const stopEmulsion = window.FolioEmulsion.mount(main.querySelector('.folio-stage'));
+      dispose = () => { stopEmulsion(); stopGallery(); };
     } else {
-      dispose = window.RefPages.render(main, r);
+      dispose = r.startsWith('work/') && isPortfolio(r.slice(5)) ? window.PortfolioParts.render(main,r.slice(5)) : window.RefPages.render(main,r);
+      if(state?.fromIndex && r.startsWith('work/')){
+        const back=main.querySelector('[data-gallery-return]');
+        if(back)back.textContent='←　返回作品目录';
+      }
     }
-    const group = r.startsWith('work/') ? 'home' : r;
+    const group = r==='work/articles' ? r : r.startsWith('work/') ? 'home' : r;
     document.querySelectorAll('.site-nav a').forEach(a => {
       if (a.hash === '#' + group) a.setAttribute('aria-current', group === r ? 'page' : 'location');
       else a.removeAttribute('aria-current');
@@ -49,9 +61,16 @@
       window.scrollTo({top:state?.r === r ? Number(state.y) || 0 : 0, behavior:'instant'});
     }
     main.focus({preventScroll:true});
-    if (r === 'home' && state?.focusSlug) {
+    if (r === 'home' && state?.indexState) {
+      window.FolioIndex.restore(main.querySelector('.folio-stage'),state.indexState);
+    } else if (r === 'home' && state?.focusSlug) {
       requestAnimationFrame(() => {
-        if (current === r) main.querySelector('.folio-open')?.focus({preventScroll:true});
+        if (current !== r) return;
+        const scene=main.querySelector('.folio-stage');
+        if(window.WorkShelf.focusWork(scene,state.focusSlug))return;
+        const target=scene.dataset.slug===state.focusSlug?scene.querySelector('.folio-open'):
+          Array.from(scene.querySelectorAll('.folio-neighbour:not([hidden])')).find(link=>link.dataset.work===state.focusSlug);
+        (target||scene.querySelector('.folio-open'))?.focus({preventScroll:true});
       });
     }
   }
@@ -86,7 +105,7 @@
     piece.setAttribute('aria-hidden', 'true');
     const img = new Image();
     img.alt = '';
-    img.src = 'assets/folio-' + slug + '.webp';
+    img.src = pieces.find(work=>work.slug===slug).cover;
     const canvas = document.createElement('canvas');
     piece.append(img, canvas);
     document.body.append(piece);
@@ -95,15 +114,18 @@
     return piece;
   }
   const full = 'polygon(0% 0%,100% 0%,100% 100%,0% 100%)';
-  function originPolygon() {
+  function originPolygon(anchor) {
+    const workQuad=anchor?.dataset.sceneWork && window.WorkShelf.quad(main.querySelector('.folio-stage'),anchor.dataset.sceneWork);
+    if(workQuad)return 'polygon('+workQuad.map(([x,y])=>x+'% '+y+'%').join(',')+')';
+    if (anchor?.matches('.folio-neighbour')) return anchor.style.clipPath;
     const quad = current === 'home' && window.RefPoster.activeQuad?.();
     if (Array.isArray(quad) && quad.length === 4 && quad.every(p => p.length === 2 && p.every(Number.isFinite))) {
       return 'polygon(' + quad.map(p => p[0] + '% ' + p[1] + '%').join(',') + ')';
     }
     return 'polygon(96% 0%,100% 0%,82% 100%,78% 100%)';
   }
-  async function enterWork(r, state) {
-    const origin = originPolygon();
+  async function enterWork(r, state, anchor) {
+    const origin = originPolygon(anchor);
     const piece = projectOverlay(r.slice(5));
     try {
       await piece.animate([
@@ -129,8 +151,8 @@
     const sheet = document.createElement('div');
     sheet.className = 'route-turn';
     sheet.setAttribute('aria-hidden', 'true');
-    const slug = current.startsWith('work/') ? current.slice(5) :
-      (main.querySelector('.folio-stage')?.dataset.slug || (r === 'about' ? 'phase' : 'lunaria'));
+    const station = current.startsWith('work/') ? current.slice(5) : main.querySelector('.folio-stage')?.dataset.slug;
+    const slug = ['lunaria','phase','strata'].includes(station) ? station : (r === 'about' ? 'phase' : 'lunaria');
     sheet.style.setProperty('--imprint', 'url("assets/etch-' + slug + '.webp")');
     for (let i = 0; i < 3; i++) sheet.append(document.createElement('i'));
     const leaves = [...sheet.children];
@@ -155,8 +177,10 @@
   function commit(r, state, anchor) {
     discardOverlay();
     window.RefIntro?.stop();
-    if (!reduced.matches && anchor?.dataset.work && r.startsWith('work/')) {
-      enterWork(r, state);
+    if (anchor?.hasAttribute('data-from-index')) {
+      show(r,state);
+    } else if (!reduced.matches && anchor?.dataset.work && r.startsWith('work/')) {
+      enterWork(r, state, anchor);
     } else if (!reduced.matches && anchor && !anchor.dataset.galleryReturn && ['home','notes','about','contact'].includes(r)) {
       turnSheet(r, state);
     } else {
@@ -176,7 +200,13 @@
     }
     remember(anchor?.dataset.work);
     const state = returning ? {r,station:returning,focusSlug:returning} : {r,y:0};
-    if (fromStage) state.fromStage = true;
+    if (returning && !window.RefPoster.hasStation(returning)) {
+      state.indexState={focusSlug:returning};
+    }
+    if (fromStage) {
+      state.fromStage = true;
+      if(anchor.hasAttribute('data-from-index')) state.fromIndex=true;
+    }
     history.pushState(state, '', '#' + r);
     commit(r, state, anchor);
   }
