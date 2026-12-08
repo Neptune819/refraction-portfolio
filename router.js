@@ -2,7 +2,7 @@
   'use strict';
   const main = document.querySelector('#main');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const titles = {home:'Selected Works', notes:'创作手记', about:'关于',
+  const titles = {home:'Selected Works', notes:'创作手记', about:'关于', contact:'联系我',
     'work/lunaria':'Lunaria · 银叶', 'work/phase':'Phase Shift · 相位', 'work/strata':'Strata · 层理'};
   const normalize = hash => Object.hasOwn(titles, hash) ? hash : 'home';
   const route = () => normalize(location.hash.slice(1));
@@ -29,7 +29,7 @@
     dispose?.();
     current = r;
     document.body.dataset.route = r;
-    document.title = titles[r] + ' — Rén';
+    document.title = titles[r] + ' — Liu Minghao';
     main.replaceChildren();
     if (r === 'home') {
       const stopGallery = window.RefPoster.mount(main);
@@ -157,7 +157,7 @@
     window.RefIntro?.stop();
     if (!reduced.matches && anchor?.dataset.work && r.startsWith('work/')) {
       enterWork(r, state);
-    } else if (!reduced.matches && anchor && !anchor.dataset.galleryReturn && ['home','notes','about'].includes(r)) {
+    } else if (!reduced.matches && anchor && !anchor.dataset.galleryReturn && ['home','notes','about','contact'].includes(r)) {
       turnSheet(r, state);
     } else {
       show(r, state);

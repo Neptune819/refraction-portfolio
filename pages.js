@@ -176,17 +176,75 @@
       section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
     });
   }
-  function renderAbout(root){
-    const strips=works.map(w=>link(w,'<img loading="lazy" data-print-lens src="'+cover(w)+'" alt="'+w.coverAlt+'"><span>'+w.name+'　↗</span>','rv-contact')).join('');
-    root.innerHTML='<article class="rv-page rv-about"><header class="rv-colophon">'+
-      '<div class="rv-blueprint">'+label('视觉作品集　/　作者')+etch('about')+'<h1>关于<span lang="en">Rén<i>.</i></span></h1></div>'+
-      '<section class="rv-about-copy">'+label('COLOPHON')+'<h2>形态、光线<br>与纸上的深度。</h2>'+
-      '<p>Rén / 任是这套个人作品集的演示署名。三件习作分别从果荚的薄膜、玻璃的切面和山脊的雪线出发。</p>'+
-      '<p>封面与工作台意象均由 AI 生成。作品中的拼贴、程序条纹和地形线刻，可以通过拖动或滑动来观察。</p>'+
-      '<a class="rv-about-link" href="#home">进入作品展场　↗</a><a class="rv-about-link" href="#notes">读创作手记　↗</a></section>'+
-      '</header><section class="rv-contact-strip" aria-label="作品图版">'+strips+'</section></article>';
+
+  const spaceUrl = 'https://space.bilibili.com/432601448';
+  function renderAbout(root) {
+    root.innerHTML = `<article class="personal profile">
+      <div class="profile-layout">
+        <figure class="portrait-mount"><div class="portrait-frame">
+          <img width="1024" height="1279" src="assets/liu-minghao.webp" alt="刘明昊的夜景肖像">
+        </div></figure>
+        <section class="profile-copy">
+          <p class="personal-label" lang="en">About me</p>
+          <h1 lang="en">Liu<br>Minghao<span>.</span></h1>
+          <h2>刘明昊</h2>
+          <p class="bio">我在北师香港浸会大学学习动画与互动媒体，喜欢做游戏，也喜欢写故事。在箱庭解谜游戏《minimind》中，我负责玩法策划、场景美术和 Unity 交互，把「探索、找线索、解谜」做成了可玩的 Demo。我也在 B 站分享游戏内容，累计播放超过 20 万。</p>
+          <div class="personal-actions"><a href="${spaceUrl}" target="_blank" rel="noopener">看我的 B 站作品 ↗</a><a href="#contact">联系我 ↗</a></div>
+        </section>
+      </div></article>`;
+    const mount = root.querySelector('.portrait-mount');
+    const motion = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+    mount.onpointermove = e => {
+      if (!motion.matches) return;
+      const r = mount.getBoundingClientRect();
+      mount.style.setProperty('--tilt-x', (0.5-(e.clientY-r.top)/r.height)*5+'deg');
+      mount.style.setProperty('--tilt-y', ((e.clientX-r.left)/r.width-0.5)*7+'deg');
+    };
+    mount.onpointerleave = () => {mount.style.removeProperty('--tilt-x'); mount.style.removeProperty('--tilt-y');};
   }
 
+  function renderContact(root) {
+    const info = [
+      ['微信','Jerry929394'], ['邮箱','1376365204@qq.com','mailto:1376365204@qq.com'],
+      ['电话','13318988756','tel:13318988756'], ['QQ','1376365204']
+    ];
+    const cards = [
+      {key:'wechat',title:'微信',name:'Jerry929394',action:'放大二维码'},
+      {key:'bilibili',title:'B 站',name:'Neptune19',action:'打开个人空间 ↗'}
+    ];
+    root.innerHTML = `<article class="personal contact"><div class="contact-layout">
+      <section><p class="personal-label" lang="en">Contact</p><h1>联系我<span>.</span></h1>
+        <dl class="contact-list">${info.map(([key,value,href])=>`<div><dt>${key}</dt><dd>${href?`<a href="${href}">${value}</a>`:value}</dd>${key==='电话'?'':`<button type="button" data-copy="${value}" aria-label="复制${key}">复制</button>`}</div>`).join('')}</dl>
+        <p class="contact-status" role="status"></p></section>
+      <div class="qr-pair">${cards.map((c,i)=>`<section class="qr-card">
+        <div class="qr-heading"><h2>${c.title}</h2><span lang="en">${i?'BILIBILI':'WECHAT'}</span></div>
+        <button type="button" class="qr-picture" data-qr="${i}" aria-label="放大${c.title}二维码"><img src="assets/${c.key}-qr.png" alt="${c.name} 的${c.title}二维码"></button>
+        <p>${c.name}</p>${i?`<a href="${spaceUrl}" target="_blank" rel="noopener">${c.action}</a>`:`<button type="button" data-qr="0">${c.action}</button>`}
+      </section>`).join('')}</div></div>
+      <dialog class="qr-dialog" aria-labelledby="qr-title"><div><h2 id="qr-title"></h2><form method="dialog"><button aria-label="关闭二维码">关闭 ×</button></form></div><img alt=""><p>手机可长按保存二维码</p></dialog></article>`;
+    const dialog = root.querySelector('dialog');
+    root.querySelectorAll('[data-qr]').forEach(button => button.onclick = () => {
+      const card = cards[Number(button.dataset.qr)];
+      dialog.querySelector('h2').textContent = card.title+' · '+card.name;
+      const img = dialog.querySelector('img');
+      img.src = 'assets/'+card.key+'-qr.png'; img.alt = card.name+' 的'+card.title+'二维码';
+      dialog.showModal();
+    });
+    dialog.onclick = event => { if(event.target===dialog){const r=dialog.getBoundingClientRect(); if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();} };
+    root.querySelectorAll('[data-copy]').forEach(button => button.onclick = async () => {
+      const value=button.dataset.copy, status=root.querySelector('.contact-status');
+      try {
+        if(!navigator.clipboard) throw Error();
+        await navigator.clipboard.writeText(value);
+        status.textContent='已'+button.getAttribute('aria-label');
+      } catch {
+        const t=document.createElement('textarea'); t.value=value;
+        t.style.cssText='position:fixed;top:0;left:0;opacity:0';root.append(t);t.select();
+        let copied=false;try{copied=document.execCommand('copy');}finally{t.remove();button.focus({preventScroll:true});}
+        status.textContent=copied?'已'+button.getAttribute('aria-label'):'请长按或选中号码、地址复制';
+      }
+    });
+  }
   /* Each engraving is inked once at the screen's scale. Moving the sheet and
      its transparent overlay independently preserves the very thin pen lines. */
   function mountsForSheet(canvas){
@@ -329,7 +387,8 @@
 
   window.RefPages={render(root,route){
     route=String(route||'').replace(/^#/,'');
-    if(route==='about'){renderAbout(root);return mountEngravings(root);}
+    if(route==='about') return renderAbout(root);
+    if(route==='contact') return renderContact(root);
     if(route==='notes'){renderNotes(root);return mountEngravings(root);}
     const work=route.startsWith('work/')&&getWork(route.slice(5));
     if(work){root.innerHTML=detailMarkup(work);const stopStudy=interactiveStudy(root,work),stopInk=mountEngravings(root);return ()=>{stopStudy();stopInk();};}
